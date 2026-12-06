@@ -61,7 +61,7 @@ void loop ()
 
   // Read data from the stored stream and write it into a buffer.
   result = m_pTOBAWorker->ReadData ();
-  *m_pLogStream << loopExec << F(": ReadData(): ") << TOBA::GetResultText (result) << endl;
+  *m_pLogStream << loopExec << F(": ReadData(): ") << TOBA::GetResultText (result) << endl << endl;
 
   // Analyze the read data to find a request message.
   // This may only be done, if no active request, work, or reply exists; otherwise, an active request will be overwritten.
@@ -71,7 +71,7 @@ void loop ()
     if (!m_pTOBAWorker->get_IsBusy ())
     {
       result = m_pTOBAWorker->AnalyzeData ();
-      *m_pLogStream << loopExec << F(": AnalyzeData(): ") << TOBA::GetResultText (result) << endl;
+      *m_pLogStream << loopExec << F(": AnalyzeData(): ") << TOBA::GetResultText (result) << endl << endl;
     }
   }
 
@@ -80,7 +80,7 @@ void loop ()
   if (m_pTOBAWorker->get_ExistsRequest ())
   {
     result = m_pTOBAWorker->AnalyzeRequest ();
-    *m_pLogStream << loopExec << F(": AnalyzeRequest(): ") << TOBA::GetResultText (result) << endl;
+    *m_pLogStream << loopExec << F(": AnalyzeRequest(): ") << TOBA::GetResultText (result) << endl << endl;
   }
 
   // Execute the received worker command and create a reply.
@@ -88,7 +88,7 @@ void loop ()
   if (m_pTOBAWorker->get_ExistsWork ())
   {
     result = m_pTOBAWorker->Work ();
-    *m_pLogStream << loopExec << F(": Work(): ") << TOBA::GetResultText (result) << endl;
+    *m_pLogStream << loopExec << F(": Work(): ") << TOBA::GetResultText (result) << endl << endl;
   }
 
   // Send the reply that was created during analysis or work.
@@ -99,12 +99,12 @@ void loop ()
     digitalWrite (c_PinNumber_SendEnable,     HIGH);
 
     result = m_pTOBAWorker->SendReply ();
-    *m_pLogStream << loopExec << F(": SendReply(): ") << TOBA::GetResultText (result) << endl;
+    *m_pLogStream << loopExec << F(": SendReply(): ") << TOBA::GetResultText (result) << endl << endl;
 
     digitalWrite (c_PinNumber_SendEnable, LOW);
     digitalWrite (c_PinNumber_ReceiveDisable, LOW);
   }
 
-  *m_pLogStream << loopExec << F(": Sleeping ") << c_Sleep_ms << " ms." << endl << endl;
+  *m_pLogStream << loopExec << F(": Sleeping ") << c_Sleep_ms << " ms." << endl << endl << endl;
   delay (c_Sleep_ms);
 }

@@ -86,7 +86,7 @@ void loop ()
 
   if (m_pLogStream->available ())
   {
-    *m_pLogStream << loopExec << F(": LogStream available: ") << m_pLogStream->available () << endl;
+    *m_pLogStream << loopExec << F(": LogStream available: ") << m_pLogStream->available () << endl << endl;
 
     // Receive all available data
     bool isOK = true;
@@ -112,6 +112,7 @@ void loop ()
 
     *m_pLogStream << loopExec << F(": CommandBuffer: bytes used = ") << m_pCommandBuffer->get_CurrentWriteAddress () << endl;
     m_pCommandBuffer->Print (m_pLogStream, true);
+    *m_pLogStream << endl;
 
     m_pCommandBuffer->SetWritePointer (0);
     m_pCommandBuffer->SetReadPointer (0);
@@ -132,7 +133,7 @@ void loop ()
         isOK &= m_pCommandBuffer->ReadValueAndMovePtr (wocoCommandNum, true);
         isOK &= m_pCommandBuffer->ReadValueAndMovePtr (wocoActionIsWrite);
     WOCO::ECommand wocoCommand = (WOCO::ECommand)wocoCommandNum;
-    *m_pLogStream << loopExec << F(": CommandBuffer.ReadValueAndMovePtr() ") << (isOK ? "OK" : "FAIL") << ", WOCO Cmd Num: " << wocoCommandNum << endl;
+    *m_pLogStream << loopExec << F(": CommandBuffer.ReadValueAndMovePtr() ") << (isOK ? "OK" : "FAIL") << ", WOCO Cmd Num: " << wocoCommandNum << endl << endl;
 
     switch (wocoCommand)
     {
@@ -171,7 +172,7 @@ void loop ()
       break;
 
     default:
-      *m_pLogStream << loopExec << F(": unsupported WOCO") << endl;
+      *m_pLogStream << loopExec << F(": unsupported WOCO") << endl << endl;
       break;
     }
 
@@ -181,13 +182,14 @@ void loop ()
     {
       *m_pLogStream << "WOCO: " << endl;
       m_pWOCO->Print (m_pLogStream);
+      *m_pLogStream << endl;
     }
 
     if (m_pWOCO != nullptr
     &&  !m_pTOBAController->get_ExistsRequest ())
     {
       result = m_pTOBAController->CreateRequest (workerDeviceId, m_pWOCO);
-      *m_pLogStream << loopExec << F(": CreateRequest(): ") << TOBA::GetResultText (result) << endl;
+      *m_pLogStream << loopExec << F(": CreateRequest(): ") << TOBA::GetResultText (result) << endl << endl;
 
       // Send the request.
       if (m_pTOBAController->get_ExistsRequest ())
@@ -196,7 +198,7 @@ void loop ()
         digitalWrite (c_PinNumber_SendEnable,     HIGH);
 
         result = m_pTOBAController->SendRequest ();
-        *m_pLogStream << loopExec << F(": SendRequest(): ") << TOBA::GetResultText (result) << endl;
+        *m_pLogStream << loopExec << F(": SendRequest(): ") << TOBA::GetResultText (result) << endl << endl;
 
         digitalWrite (c_PinNumber_SendEnable, LOW);
         digitalWrite (c_PinNumber_ReceiveDisable, LOW);
@@ -206,23 +208,31 @@ void loop ()
 
   // Read data from the stored stream and write it into a buffer.
   result = m_pTOBAController->ReadData ();
-  *m_pLogStream << loopExec << F(": ReadData(): ") << TOBA::GetResultText (result) << endl;
+  *m_pLogStream << loopExec << F(": ReadData(): ") << TOBA::GetResultText (result) << endl << endl;
 
-  // Analyze the read data to find a request message.
-  // This may only be done, if no active request, work, or reply exists; otherwise, an active request will be overwritten.
+  // Analyze the read data to find a reply message.
   if (m_pTOBAController->get_ExistsData ())
   {
     result = m_pTOBAController->AnalyzeData ();
-    *m_pLogStream << loopExec << F(": AnalyzeData(): ") << TOBA::GetResultText (result) << endl;
+    *m_pLogStream << loopExec << F(": AnalyzeData(): ") << TOBA::GetResultText (result) << endl << endl;
   }
 
   // Analyse the received reply to retrieve a worker reply.
   if (m_pTOBAController->get_ExistsReply ())
   {
     result = m_pTOBAController->AnalyzeReply (m_pWORE);
-    *m_pLogStream << loopExec << F(": AnalyzeReply(): ") << TOBA::GetResultText (result) << endl;
+    *m_pLogStream << loopExec << F(": AnalyzeReply(): ") << TOBA::GetResultText (result) << endl << endl;
+    if (m_pWORE != nullptr)
+    {
+      *m_pLogStream << "WORE: " << endl;
+      m_pWORE->Print (m_pLogStream);
+      *m_pLogStream << endl;
+
+      MemoryTools::DeleteObject (m_pWORE);
+      MemoryTools::DeleteObject (m_pWOCO);
+    }
   }
 
-  *m_pLogStream << loopExec << F(": Sleeping ") << c_Sleep_ms << " ms." << endl << endl;
+  *m_pLogStream << loopExec << F(": Sleeping ") << c_Sleep_ms << " ms." << endl << endl << endl;
   delay (c_Sleep_ms);
 }
